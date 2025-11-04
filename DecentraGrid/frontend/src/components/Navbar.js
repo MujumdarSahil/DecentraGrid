@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useWeb3 } from '../contexts/Web3Context';
 import { useAuth } from '../contexts/AuthContext';
 import { Zap, User, LogOut, Wallet } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const Navbar = () => {
-  const { isConnected, account, connectWallet, disconnectWallet, balance } = useWeb3();
+  const { isConnected, account, connectWallet, disconnectWallet, balance, error, isLoading } = useWeb3();
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -14,6 +15,7 @@ const Navbar = () => {
       await connectWallet();
     } else {
       disconnectWallet();
+      toast.success('Wallet disconnected');
     }
   };
 
@@ -70,15 +72,16 @@ const Navbar = () => {
             {/* Wallet Connection */}
             <button
               onClick={handleWalletConnect}
+              disabled={isLoading}
               className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
                 isConnected 
                   ? 'bg-green-100 text-green-700 hover:bg-green-200' 
                   : 'bg-blue-600 text-white hover:bg-blue-700'
-              }`}
+              } ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               <Wallet className="h-4 w-4" />
               <span className="text-sm font-medium">
-                {isConnected ? 'Connected' : 'Connect Wallet'}
+                {isLoading ? 'Connecting...' : isConnected ? 'Connected' : 'Connect Wallet'}
               </span>
             </button>
 

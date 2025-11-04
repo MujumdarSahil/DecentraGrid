@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import web3Service from '../utils/web3';
 
 const Web3Context = createContext();
@@ -58,11 +59,18 @@ export const Web3Provider = ({ children }) => {
         setAccount(result.account);
         setIsConnected(true);
         await updateBalance();
+        toast.success('Wallet connected successfully!');
       } else {
-        setError(result.error);
+        const errorMsg = result.error || 'Failed to connect wallet';
+        setError(errorMsg);
+        console.error('Wallet connection failed:', errorMsg);
+        toast.error(`Wallet connection failed: ${errorMsg}`);
       }
     } catch (error) {
-      setError(error.message);
+      const errorMsg = error.message || 'An unexpected error occurred';
+      setError(errorMsg);
+      console.error('Wallet connection error:', error);
+      toast.error(`Wallet connection error: ${errorMsg}`);
     } finally {
       setIsLoading(false);
     }

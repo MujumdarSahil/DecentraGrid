@@ -6,7 +6,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
-  const { isConnected, account, balance } = useWeb3();
+  const { isConnected, account, balance, web3Service } = useWeb3();
   const { user, isAuthenticated } = useAuth();
   const [marketOverview, setMarketOverview] = useState(null);
   const [activeListings, setActiveListings] = useState([]);

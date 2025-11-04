@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 
 const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const { isConnected, account, connectWallet } = useWeb3();
+  const { isConnected, account, connectWallet, web3Service } = useWeb3();
   const { login } = useAuth();
   const navigate = useNavigate();
 
