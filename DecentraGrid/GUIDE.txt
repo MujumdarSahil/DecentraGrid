@@ -1,0 +1,589 @@
+================================================================================
+                    DecentraGrid - Complete Setup Guide
+================================================================================
+
+This guide will help you clone, set up, and run DecentraGrid from scratch.
+Follow each step carefully.
+
+================================================================================
+                          PREREQUISITES INSTALLATION
+================================================================================
+
+STEP 1: Install Node.js
+------------------------
+1. Visit: https://nodejs.org/
+2. Download the LTS version (v18.x or v20.x recommended)
+3. Install using the Windows Installer (.msi)
+4. Verify installation:
+   Open PowerShell and run:
+   node --version
+   npm --version
+   
+   Expected output: Shows version numbers (e.g., v20.10.0, 10.2.3)
+   
+   If not working, restart your computer and try again.
+
+
+STEP 2: Install MongoDB
+------------------------
+1. Visit: https://www.mongodb.com/try/download/community
+2. Select:
+   - Version: Latest stable (7.0 or 6.0)
+   - Platform: Windows
+   - Package: MSI
+3. Download and install
+4. IMPORTANT: Check "Install MongoDB as a Service" during installation
+5. Verify installation:
+   Open PowerShell as Administrator and run:
+   Get-Service MongoDB
+   
+   If not running, start it:
+   Start-Service MongoDB
+
+
+STEP 3: Install Git (Optional but Recommended)
+-----------------------------------------------
+1. Visit: https://git-scm.com/download/win
+2. Download and install using default settings
+3. Verify installation:
+   git --version
+
+
+STEP 4: Install MetaMask Browser Extension
+-------------------------------------------
+1. Visit: https://metamask.io/download/
+2. Install for your browser (Chrome/Edge/Firefox)
+3. Set up a new wallet (or skip and import test account later)
+4. IMPORTANT: Save your Secret Recovery Phrase securely
+
+
+================================================================================
+                            CLONE AND SETUP PROJECT
+================================================================================
+
+STEP 5: Clone the Repository
+------------------------------
+1. Open PowerShell
+2. Navigate to where you want the project:
+   cd C:\Projects
+   (or any directory you prefer)
+
+3. Clone the repository:
+   git clone <repository-url>
+   cd DecentraGrid
+   
+   OR if you have a ZIP file:
+   - Extract it to your desired location
+   - Open PowerShell in that folder
+
+
+STEP 6: Install Project Dependencies
+------------------------------------
+Run these commands in PowerShell (one at a time):
+
+1. Install contract dependencies:
+   cd contracts
+   npm install
+   cd ..
+
+2. Install backend dependencies:
+   cd backend
+   npm install
+   cd ..
+
+3. Install frontend dependencies:
+   cd frontend
+   npm install
+   cd ..
+
+Note: Each installation may take 2-5 minutes. Be patient!
+
+
+STEP 7: Setup Environment Files
+--------------------------------
+1. Create backend environment file:
+   Copy backend\env.example to backend\.env
+   
+   In PowerShell:
+   cd backend
+   Copy-Item env.example .env
+   cd ..
+
+2. Create frontend environment file:
+   Copy frontend\env.example to frontend\.env
+   
+   In PowerShell:
+   cd frontend
+   Copy-Item env.example .env
+   cd ..
+
+3. Edit backend\.env file:
+   Open backend\.env in a text editor (Notepad, VS Code, etc.)
+   Make sure it has:
+   
+   PORT=5000
+   NODE_ENV=development
+   MONGODB_URI=mongodb://localhost:27017/decentragrid
+   JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+   FRONTEND_URL=http://localhost:3000
+   ETHEREUM_NETWORK=localhost
+   INFURA_PROJECT_ID=your-infura-project-id
+   ETOKEN_CONTRACT_ADDRESS=
+   ENERGY_MARKET_CONTRACT_ADDRESS=
+
+4. Edit frontend\.env file:
+   Open frontend\.env in a text editor
+   Make sure it has:
+   
+   REACT_APP_ETHEREUM_NETWORK=localhost
+   REACT_APP_INFURA_PROJECT_ID=your-infura-project-id
+   REACT_APP_ETOKEN_ADDRESS=
+   REACT_APP_ENERGY_MARKET_ADDRESS=
+   REACT_APP_API_URL=http://localhost:5000
+
+Note: Contract addresses will be filled automatically after deployment.
+
+
+================================================================================
+                         RUNNING THE PROJECT (MANUAL)
+================================================================================
+
+You need to start 4 services in order. Open 4 separate PowerShell windows.
+
+TERMINAL 1: Start Hardhat Local Blockchain
+-------------------------------------------
+1. Open PowerShell
+2. Navigate to contracts folder:
+   cd <project-path>\DecentraGrid\contracts
+   
+3. Start Hardhat node:
+   npm run node
+   
+4. Keep this window open! You'll see output like:
+   Started HTTP and WebSocket JSON-RPC server at http://127.0.0.1:8545/
+   
+   Account #0: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 (10000 ETH)
+   Private Key: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+   
+5. COPY ONE OF THE PRIVATE KEYS - you'll need it for MetaMask!
+
+
+TERMINAL 2: Deploy Contracts
+------------------------------
+1. Open a NEW PowerShell window
+2. Navigate to contracts folder:
+   cd <project-path>\DecentraGrid\contracts
+   
+3. Deploy contracts:
+   npm run deploy:local
+   
+4. Wait for deployment to complete
+5. You'll see contract addresses:
+   EToken Address: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+   EnergyMarket Address: 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   
+   Note: The script automatically updates .env files with these addresses.
+
+
+TERMINAL 3: Start Backend Server
+---------------------------------
+1. Open a NEW PowerShell window
+2. Navigate to backend folder:
+   cd <project-path>\DecentraGrid\backend
+   
+3. Start backend:
+   npm run dev
+   
+4. Wait for message:
+   DecentraGrid Backend Server running on port 5000
+   MongoDB Connected: localhost
+   
+5. Keep this window open!
+
+
+TERMINAL 4: Start Frontend Server
+----------------------------------
+1. Open a NEW PowerShell window
+2. Navigate to frontend folder:
+   cd <project-path>\DecentraGrid\frontend
+   
+3. Start frontend:
+   npm start
+   
+4. Wait for compilation (30-60 seconds)
+5. Browser should automatically open to http://localhost:3000
+6. If not, manually open: http://localhost:3000
+7. Keep this window open!
+
+
+================================================================================
+                    ALTERNATIVE: AUTOMATED STARTUP (Windows)
+================================================================================
+
+If you prefer automated startup, use the PowerShell script:
+
+1. Open PowerShell in the project root directory
+2. Run:
+   .\start-local.ps1
+   
+   This script will:
+   - Install dependencies if needed
+   - Create .env files
+   - Compile contracts
+   - Start Hardhat node
+   - Deploy contracts
+   - Start backend
+   - Start frontend
+   
+3. Wait for all services to start
+4. Open http://localhost:3000 in your browser
+
+Note: If you get execution policy error, run:
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+
+================================================================================
+                         METAMASK CONFIGURATION
+================================================================================
+
+STEP 8: Add Hardhat Local Network to MetaMask
+-----------------------------------------------
+1. Open MetaMask in your browser
+2. Click the network dropdown (usually shows "Ethereum Mainnet")
+3. Click "Add Network" → "Add Network Manually"
+4. Enter these details:
+   
+   Network Name: Hardhat Local
+   RPC URL: http://127.0.0.1:8545
+   Chain ID: 1337
+   Currency Symbol: ETH
+   Block Explorer URL: (leave empty)
+   
+5. Click "Save"
+6. Switch to "Hardhat Local" network in MetaMask
+
+
+STEP 9: Import Test Account
+----------------------------
+1. In MetaMask, click the account icon (circle with account picture)
+2. Click "Import Account"
+3. Copy one of the private keys from Terminal 1 (Hardhat node output)
+   Example: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+4. Paste the private key into MetaMask
+5. Click "Import"
+6. You should now see an account with 10,000 ETH! 🎉
+
+
+================================================================================
+                           TESTING THE APPLICATION
+================================================================================
+
+STEP 10: Access the Application
+--------------------------------
+1. Open your browser
+2. Go to: http://localhost:3000
+3. You should see the DecentraGrid homepage
+
+
+STEP 11: Connect Wallet
+------------------------
+1. Click "Connect Wallet" in the navbar
+2. MetaMask will pop up asking for connection
+3. Click "Connect" or "Next" → "Connect"
+4. Your wallet address should appear in the navbar
+5. You should see a success notification
+
+
+STEP 12: Register/Login
+-------------------------
+1. Click "Login" or navigate to the login page
+2. Sign the message in MetaMask (this authenticates you)
+3. If you're new, click "Sign up here" and fill in:
+   - Username
+   - Email
+   - User Type (Producer, Consumer, or Both)
+   - Profile information
+4. Click "Create Account" or "Login"
+
+
+STEP 13: Test Producer Flow
+-----------------------------
+1. Navigate to "Producer" page
+2. Click "List Energy" button
+3. Fill in the form:
+   - Amount: 100 (kWh)
+   - Price: 0.1 (EToken per kWh)
+4. Click "List Energy"
+5. Approve the transaction in MetaMask
+6. Wait for confirmation (should be instant on localhost)
+7. You should see your listing appear on the page
+
+
+STEP 14: Test Consumer Flow
+-----------------------------
+1. Navigate to "Consumer" page
+2. Browse available energy listings
+3. Click on a listing you want to purchase
+4. Enter amount to purchase (e.g., 50 kWh)
+5. Click "Purchase"
+6. Approve the transaction in MetaMask
+7. Wait for confirmation
+8. You should see the purchase succeed
+
+
+STEP 15: Check Dashboard
+--------------------------
+1. Navigate to "Dashboard"
+2. View statistics:
+   - Total energy listed
+   - Total energy purchased
+   - Your balance
+   - Transaction history
+
+
+================================================================================
+                              TROUBLESHOOTING
+================================================================================
+
+ISSUE: Port Already in Use
+--------------------------
+Error: Port 8545/5000/3000 is already in use
+
+Solution:
+1. Find the process using the port:
+   netstat -ano | findstr :5000
+   (Note the PID - last number)
+
+2. Kill the process:
+   taskkill /PID <PID> /F
+   
+   Or restart your computer
+
+
+ISSUE: MongoDB Connection Failed
+----------------------------------
+Error: MongoServerError: connect ECONNREFUSED
+
+Solution:
+1. Check if MongoDB service is running:
+   Get-Service MongoDB
+
+2. If not running, start it:
+   Start-Service MongoDB
+
+3. If service doesn't exist, reinstall MongoDB
+
+
+ISSUE: Hardhat Node Not Starting
+---------------------------------
+Error: Error: listen EADDRINUSE: address already in use :::8545
+
+Solution:
+1. Kill the process using port 8545:
+   netstat -ano | findstr :8545
+   taskkill /PID <PID> /F
+
+2. Or change the port in hardhat.config.js
+
+
+ISSUE: Contract Deployment Failed
+---------------------------------
+Error: Error: insufficient funds for gas
+
+Solution:
+1. Make sure Hardhat node is running
+2. Restart Hardhat node and try again
+3. Check that you're using deploy:local not deploy:sepolia
+
+
+ISSUE: Frontend Shows "Contract addresses not configured"
+-----------------------------------------------------------
+Error: Blank page or error about contract addresses
+
+Solution:
+1. Make sure contracts are deployed:
+   cd contracts
+   npm run deploy:local
+
+2. Check that frontend\.env has contract addresses
+3. Restart frontend: Stop (Ctrl+C) and run npm start again
+
+
+ISSUE: MetaMask Connection Issues
+---------------------------------
+Error: MetaMask doesn't connect or shows wrong network
+
+Solution:
+1. Make sure you've added Hardhat Local network to MetaMask
+2. Ensure you're on Chain ID 1337
+3. Refresh the page after connecting
+4. Clear browser cache
+5. Make sure Hardhat node is running
+
+
+ISSUE: npm install Errors
+--------------------------
+Error: Various npm installation errors
+
+Solution:
+1. Clear npm cache:
+   npm cache clean --force
+
+2. Delete node_modules and package-lock.json:
+   Remove-Item -Recurse -Force node_modules
+   Remove-Item package-lock.json
+
+3. Reinstall:
+   npm install
+
+4. If still failing, try updating npm:
+   npm install -g npm@latest
+
+
+ISSUE: PowerShell Script Execution Policy
+------------------------------------------
+Error: cannot be loaded because running scripts is disabled
+
+Solution:
+1. Run PowerShell as Administrator
+2. Run:
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+3. Then try running the script again
+
+
+================================================================================
+                              QUICK REFERENCE
+================================================================================
+
+Project Structure:
+------------------
+DecentraGrid/
+├── contracts/          # Smart contracts (Solidity)
+├── backend/            # Node.js backend API
+├── frontend/           # React frontend
+└── start-local.ps1    # Automated startup script
+
+
+Important Ports:
+----------------
+- 8545  - Hardhat local blockchain node
+- 5000   - Backend API server
+- 3000   - Frontend development server
+- 27017  - MongoDB database
+
+
+Important Commands:
+-------------------
+Contracts:
+  cd contracts
+  npm run compile          # Compile contracts
+  npm run node            # Start local blockchain
+  npm run deploy:local    # Deploy to localhost
+
+Backend:
+  cd backend
+  npm run dev            # Start development server
+
+Frontend:
+  cd frontend
+  npm start              # Start development server
+
+
+Service Startup Order:
+----------------------
+1. MongoDB (service)
+2. Hardhat node
+3. Deploy contracts
+4. Backend server
+5. Frontend server
+
+
+Stopping Services:
+------------------
+- Press Ctrl+C in each terminal window
+- Or close the terminal windows
+- Or restart your computer
+
+
+Environment Files:
+------------------
+- backend/.env     - Backend configuration
+- frontend/.env    - Frontend configuration
+
+
+================================================================================
+                          VERIFICATION CHECKLIST
+================================================================================
+
+Before considering setup complete, verify:
+
+[ ] Node.js installed and working (node --version)
+[ ] MongoDB installed and service running
+[ ] All dependencies installed (no errors in npm install)
+[ ] Environment files created (.env in backend and frontend)
+[ ] Contracts compiled successfully
+[ ] Hardhat node running on port 8545
+[ ] Contracts deployed (addresses in .env files)
+[ ] Backend running on port 5000
+[ ] Frontend running on port 3000
+[ ] MetaMask configured with Hardhat Local network
+[ ] Test account imported in MetaMask
+[ ] Can connect wallet in browser
+[ ] Can register/login
+[ ] Can list energy (Producer)
+[ ] Can purchase energy (Consumer)
+
+
+================================================================================
+                              SUCCESS!
+================================================================================
+
+If you've completed all steps and verified the checklist, DecentraGrid is now 
+running successfully!
+
+You can now:
+- ✅ Trade energy on the local blockchain
+- ✅ Test all features without spending real ETH
+- ✅ Develop new features
+- ✅ Debug and experiment
+
+Happy Coding! 🚀
+
+
+================================================================================
+                              NEED HELP?
+================================================================================
+
+If you encounter issues not covered in this guide:
+
+1. Check the Troubleshooting section above
+2. Review the SETUP_MANUAL.md file
+3. Check the COMPLETE_SETUP_GUIDE.md file
+4. Look at terminal output for error messages
+5. Check browser console (F12) for frontend errors
+
+For more detailed information, see:
+- SETUP_MANUAL.md - Detailed setup guide
+- QUICK_START.md - Quick reference
+- LOCAL_SETUP.md - Local development guide
+- COMPLETE_SETUP_GUIDE.md - Complete deployment guide
+
+
+================================================================================
+                              IMPORTANT NOTES
+================================================================================
+
+1. Always keep the Hardhat node running while developing
+2. Contract addresses are saved automatically to .env files after deployment
+3. Use Hardhat's test accounts for development (they have unlimited ETH)
+4. Check browser console and terminal output for error messages
+5. Clear browser cache if you experience connection issues
+6. Restart frontend after changing .env files
+7. All services must be running for the app to work properly
+
+
+================================================================================
+Last Updated: 2024
+================================================================================
+

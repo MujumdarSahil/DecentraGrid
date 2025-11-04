@@ -3,6 +3,7 @@ import { useWeb3 } from '../contexts/Web3Context';
 import { useAuth } from '../contexts/AuthContext';
 import { Zap, ShoppingCart, User, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { ENERGY_MARKET_ADDRESS } from '../utils/web3';
 
 const Consumer = () => {
   const { isConnected, account, web3Service, balance } = useWeb3();

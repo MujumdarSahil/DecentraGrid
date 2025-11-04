@@ -1,8 +1,8 @@
 import { ethers } from 'ethers';
 
 // Contract addresses (update these after deployment)
-const ETOKEN_ADDRESS = process.env.REACT_APP_ETOKEN_ADDRESS || '';
-const ENERGY_MARKET_ADDRESS = process.env.REACT_APP_ENERGY_MARKET_ADDRESS || '';
+export const ETOKEN_ADDRESS = process.env.REACT_APP_ETOKEN_ADDRESS || '';
+export const ENERGY_MARKET_ADDRESS = process.env.REACT_APP_ENERGY_MARKET_ADDRESS || '';
 
 // EToken ABI
 const ETOKEN_ABI = [
@@ -48,29 +48,57 @@ class Web3Service {
 
   async connectWallet() {
     try {
-      if (typeof window.ethereum !== 'undefined') {
-        this.provider = new ethers.BrowserProvider(window.ethereum);
-        await window.ethereum.request({ method: 'eth_requestAccounts' });
-        this.signer = await this.provider.getSigner();
-        this.account = await this.signer.getAddress();
-        
-        // Initialize contracts
-        this.eTokenContract = new ethers.Contract(ETOKEN_ADDRESS, ETOKEN_ABI, this.signer);
-        this.energyMarketContract = new ethers.Contract(ENERGY_MARKET_ADDRESS, ENERGY_MARKET_ABI, this.signer);
-        
-        return {
-          success: true,
-          account: this.account,
-          provider: this.provider
-        };
-      } else {
-        throw new Error('MetaMask not found. Please install MetaMask.');
+      if (typeof window.ethereum === 'undefined') {
+        throw new Error('MetaMask not found. Please install MetaMask browser extension.');
       }
+
+      // Check if contract addresses are configured
+      if (!ETOKEN_ADDRESS || !ENERGY_MARKET_ADDRESS || ETOKEN_ADDRESS === '' || ENERGY_MARKET_ADDRESS === '') {
+        console.error('Contract addresses missing:', { ETOKEN_ADDRESS, ENERGY_MARKET_ADDRESS });
+        throw new Error('Contract addresses not configured. Please check your .env file and restart the frontend server.');
+      }
+
+      // Request account access
+      console.log('Requesting account access...');
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      
+      if (!accounts || accounts.length === 0) {
+        throw new Error('No accounts found. Please unlock MetaMask and try again.');
+      }
+
+      console.log('Connected account:', accounts[0]);
+      
+      // Create provider and signer
+      this.provider = new ethers.BrowserProvider(window.ethereum);
+      this.signer = await this.provider.getSigner();
+      this.account = await this.signer.getAddress();
+
+      // Check network
+      const network = await this.provider.getNetwork();
+      console.log('Connected to network:', network);
+      
+      if (network.chainId !== 1337n) {
+        console.warn('Warning: You are not connected to Hardhat Local network (Chain ID: 1337). Current Chain ID:', network.chainId);
+        // Don't throw error, just warn - user might be on correct network
+      }
+      
+      // Initialize contracts
+      console.log('Initializing contracts with addresses:', { ETOKEN_ADDRESS, ENERGY_MARKET_ADDRESS });
+      this.eTokenContract = new ethers.Contract(ETOKEN_ADDRESS, ETOKEN_ABI, this.signer);
+      this.energyMarketContract = new ethers.Contract(ENERGY_MARKET_ADDRESS, ENERGY_MARKET_ABI, this.signer);
+      
+      console.log('Wallet connected successfully!');
+      
+      return {
+        success: true,
+        account: this.account,
+        provider: this.provider
+      };
     } catch (error) {
       console.error('Wallet connection error:', error);
       return {
         success: false,
-        error: error.message
+        error: error.message || 'Failed to connect wallet. Please check the console for details.'
       };
     }
   }
